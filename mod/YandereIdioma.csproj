@@ -1,9 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Compilar:  dotnet build mod -c Release -p:GameDir=/ruta/al/juego
-    (o define la variable de entorno YANDERE_GAME_DIR)
-    GameDir debe tener BepInEx y XUnity.AutoTranslator ya instalados.
-    Fase 2: eliminar la dependencia de Assembly-CSharp y de los DLL de Unity del juego.
+    Compilar:  dotnet build mod -c Release
+    No necesita el juego instalado: BepInEx, HarmonyX y Unity vienen de NuGet,
+    y las clases del juego de mod/referencias (solo firmas).
   -->
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
@@ -11,25 +10,16 @@
     <RootNamespace>YandereIdioma</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>1.4.0</Version>
-    <GameDir Condition="'$(GameDir)' == ''">$(YANDERE_GAME_DIR)</GameDir>
-    <Managed>$(GameDir)/YandereSimulator_Data/Managed</Managed>
-    <BepInExDir>$(GameDir)/BepInEx</BepInExDir>
+    <Version>1.5.0</Version>
+    <DefaultItemExcludes>$(DefaultItemExcludes);referencias/**</DefaultItemExcludes>
   </PropertyGroup>
-  <Target Name="ComprobarGameDir" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="'$(GameDir)' == '' Or !Exists('$(Managed)/Assembly-CSharp.dll')"
-           Text="Indica la carpeta del juego: -p:GameDir=/ruta/al/juego (o YANDERE_GAME_DIR)." />
-  </Target>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.BaseLib" Version="5.4.21" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="HarmonyX" Version="2.10.2" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.2.8" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="BepInEx"><HintPath>$(BepInExDir)/core/BepInEx.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="0Harmony"><HintPath>$(BepInExDir)/core/0Harmony.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="XUnity.AutoTranslator.Plugin.Core"><HintPath>$(BepInExDir)/plugins/XUnity.AutoTranslator/XUnity.AutoTranslator.Plugin.Core.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Assembly-CSharp"><HintPath>$(Managed)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine"><HintPath>$(Managed)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="netstandard"><HintPath>$(Managed)/netstandard.dll</HintPath><Private>false</Private></Reference>
+    <ProjectReference Include="referencias/Assembly-CSharp.csproj" Private="false" />
   </ItemGroup>
 </Project>

@@ -13,11 +13,10 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
-using XUnity.AutoTranslator.Plugin.Core;
 
 namespace YandereIdioma
 {
-	[BepInPlugin("yandere.idioma", "Yandere Idioma (Español)", "1.4.0")]
+	[BepInPlugin("yandere.idioma", "Yandere Idioma (Español)", "1.5.0")]
 	[BepInDependency("gravydevsupreme.xunity.autotranslator", BepInDependency.DependencyFlags.SoftDependency)]
 	public class Plugin : BaseUnityPlugin
 	{
@@ -35,7 +34,7 @@ namespace YandereIdioma
 		{
 			Log = Logger;
 			Idioma = Config.Bind("General", "Idioma", "es", "Idioma del juego: es = Español, en = English. También se cambia desde Opciones > Juego > Idioma.");
-			Diagnostico = Config.Bind("General", "Diagnostico", defaultValue: true, "Escribe en el log la estructura del menú de opciones (para depurar).");
+			Diagnostico = Config.Bind("General", "Diagnostico", defaultValue: false, "Escribe en el log la estructura del menú de opciones (para depurar).");
 			Harmony harmony = new Harmony("yandere.idioma");
 			harmony.PatchAll(typeof(SettingsPatches));
 			Diccionario.Cargar(Path.Combine(Paths.BepInExRootPath, "Translation/es/Text"));
@@ -97,6 +96,97 @@ namespace YandereIdioma
 				return false;
 			}
 			return true;
+		}
+
+		// --- Traducción automática de respaldo (API pública de XUnity, usada por reflexión) ---
+		private static bool _apiBuscada;
+		private static PropertyInfo _default;
+		private static MethodInfo _translateAsync;
+		private static Type _tipoResultado;
+		private static PropertyInfo _exito;
+		private static PropertyInfo _texto;
+
+		private static Type BuscarTipo(string nombre)
+		{
+			return (from a in AppDomain.CurrentDomain.GetAssemblies()
+				select a.GetType(nombre, throwOnError: false)).FirstOrDefault((Type t) => t != null);
+		}
+
+		private static bool PrepararApi()
+		{
+			if (_apiBuscada)
+			{
+				return _translateAsync != null;
+			}
+			_apiBuscada = true;
+			Type auto = BuscarTipo("XUnity.AutoTranslator.Plugin.Core.AutoTranslator");
+			Type itr = BuscarTipo("XUnity.AutoTranslator.Plugin.Core.ITranslator");
+			_tipoResultado = BuscarTipo("XUnity.AutoTranslator.Plugin.Core.TranslationResult");
+			if (auto == null || itr == null || _tipoResultado == null)
+			{
+				return false;
+			}
+			_default = auto.GetProperty("Default", BindingFlags.Static | BindingFlags.Public);
+			Type accion = typeof(Action<>).MakeGenericType(_tipoResultado);
+			_translateAsync = itr.GetMethod("TranslateAsync", new Type[2] { typeof(string), accion });
+			_exito = _tipoResultado.GetProperty("Succeeded");
+			_texto = _tipoResultado.GetProperty("TranslatedText");
+			if (_default == null || _translateAsync == null || _exito == null || _texto == null)
+			{
+				Plugin.Log.LogWarning("La versión de XUnity.AutoTranslator no tiene la API de traducción esperada.");
+				_translateAsync = null;
+				return false;
+			}
+			return true;
+		}
+
+		private sealed class Respuesta<T>
+		{
+			public Action<string> Listo;
+
+			public void Recibir(T r)
+			{
+				string texto = null;
+				try
+				{
+					if (r != null && (bool)_exito.GetValue(r, null))
+					{
+						texto = (string)_texto.GetValue(r, null);
+					}
+				}
+				catch
+				{
+				}
+				Listo(texto);
+			}
+		}
+
+		/// Pide a XUnity una traducción. Devuelve false si no se pudo pedir (el callback no se llamará).
+		public static bool PedirTraduccion(string texto, Action<string> listo)
+		{
+			try
+			{
+				if (!PrepararApi())
+				{
+					return false;
+				}
+				object traductor = _default.GetValue(null, null);
+				if (traductor == null)
+				{
+					return false;
+				}
+				Type tipoRespuesta = typeof(Respuesta<>).MakeGenericType(_tipoResultado);
+				object respuesta = Activator.CreateInstance(tipoRespuesta);
+				tipoRespuesta.GetField("Listo").SetValue(respuesta, listo);
+				Delegate callback = Delegate.CreateDelegate(typeof(Action<>).MakeGenericType(_tipoResultado), respuesta, tipoRespuesta.GetMethod("Recibir"));
+				_translateAsync.Invoke(traductor, new object[2] { texto, callback });
+				return true;
+			}
+			catch (Exception ex)
+			{
+				Plugin.Log.LogWarning("Respaldo automático no disponible: " + (ex.InnerException ?? ex).Message);
+				return false;
+			}
 		}
 
 		public static void Sincronizar(bool espanol)
@@ -314,7 +404,7 @@ namespace YandereIdioma
 					{
 						try
 						{
-							list2.Add(new KeyValuePair<Regex, string>(new Regex(Desescapar(text2.Substring(3, text2.Length - 4)), RegexOptions.Compiled), Desescapar(s)));
+							list2.Add(new KeyValuePair<Regex, string>(new Regex(text2.Substring(3, text2.Length - 4), RegexOptions.Compiled) /* el patrón se usa tal cual: \d, \+ y \= son sintaxis de regex */, Desescapar(s)));
 						}
 						catch (Exception ex)
 						{
@@ -479,38 +569,28 @@ namespace YandereIdioma
 			{
 				return;
 			}
-			try
-			{
-				ITranslator translator = AutoTranslator.Default;
-				if (translator == null)
-				{
-					Pendientes.Remove(nucleo);
-					return;
-				}
-				translator.TranslateAsync(nucleo, (TranslationResult r) =>
-				{
-					Pendientes.Remove(nucleo);
-					if (r != null && r.Succeeded && !string.IsNullOrEmpty(r.TranslatedText))
-					{
-						string text = r.TranslatedText;
-						if (char.IsUpper(nucleo[0]) && char.IsLower(text[0]))
-						{
-							text = char.ToUpper(text[0]) + text.Substring(1);
-						}
-						Exactas[nucleo] = text;
-						Traducciones.Add(text);
-						SinTraduccion.Remove(nucleo);
-						if (label != null && Plugin.EsEspanol && label.text == original)
-						{
-							label.text = original;
-						}
-					}
-				});
-			}
-			catch (Exception ex)
+			if (!Traductor.PedirTraduccion(nucleo, (string traducida) =>
 			{
 				Pendientes.Remove(nucleo);
-				Plugin.Log.LogWarning("Respaldo automático no disponible: " + ex.Message);
+				if (string.IsNullOrEmpty(traducida))
+				{
+					return;
+				}
+				string text = traducida;
+				if (char.IsUpper(nucleo[0]) && char.IsLower(text[0]))
+				{
+					text = char.ToUpper(text[0]) + text.Substring(1);
+				}
+				Exactas[nucleo] = text;
+				Traducciones.Add(text);
+				SinTraduccion.Remove(nucleo);
+				if (label != null && Plugin.EsEspanol && label.text == original)
+				{
+					label.text = original;
+				}
+			}))
+			{
+				Pendientes.Remove(nucleo);
 			}
 		}
 
