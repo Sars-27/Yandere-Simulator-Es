@@ -610,6 +610,40 @@ namespace YandereIdioma
 			return false;
 		}
 
+		private static readonly Regex Referencia = new Regex(@"\$\$|\$(\d+)", RegexOptions.Compiled);
+
+		/// Como Match.Result, pero cada parte insertada ($1, $2…) también se traduce si está en el diccionario
+		/// (nombres de clubes, objetos, temas…). Los nombres de personas y los números quedan igual.
+		private static string Expandir(Match m, string plantilla)
+		{
+			return Referencia.Replace(plantilla, (Match r) =>
+			{
+				if (!r.Groups[1].Success)
+				{
+					return "$";
+				}
+				string digitos = r.Groups[1].Value;
+				string resto = "";
+				int n;
+				while (!int.TryParse(digitos, out n) || n >= m.Groups.Count)
+				{
+					if (digitos.Length <= 1)
+					{
+						return r.Value;
+					}
+					resto = digitos[digitos.Length - 1] + resto;
+					digitos = digitos.Substring(0, digitos.Length - 1);
+				}
+				string parte = m.Groups[n].Value;
+				string nucleo = parte.Trim();
+				if (nucleo.Length > 1 && Exactas.TryGetValue(nucleo, out var t))
+				{
+					parte = parte.Replace(nucleo, t);
+				}
+				return parte + resto;
+			});
+		}
+
 		public static bool Traducir(string original, out string traducido)
 		{
 			traducido = null;
@@ -646,7 +680,7 @@ namespace YandereIdioma
 					Match match = patrone.Key.Match(text);
 					if (match.Success && match.Index == 0 && match.Length == text.Length)
 					{
-						value = match.Result(patrone.Value);
+						value = Expandir(match, patrone.Value);
 						Traducciones.Add(value);
 						break;
 					}

@@ -962,3 +962,29 @@ Label=Label
 WWWWWWWWWWWWWWWWWWWWWWWWW=WWWWWWWWWWWWWWWWWWWWWWWWW
 r:"^(\d{1,2}):(\d{2}) (AM|PM)$"=$1:$2 $3
 r:"^\((\d+)/(\d+)\) Current Target:$"=($1/$2) Objetivo actual:
+
+// Nombres propios: no se traducen (la traducción automática los había cambiado)
+Taro=Taro
+Taro Yamada=Taro Yamada
+Michaela Laws=Michaela Laws
+Ryoba Aishi=Ryoba Aishi
+Saryna Chan=Saryna Chan
+Saki Miyu=Saki Miyu
+Kye Parker=Kye Parker
+
+// Nombres de clubes (unificados)
+Art Club=Club de Arte
+Cooking Club=Club de Cocina
+Drama Club=Club de Teatro
+Gaming Club=Club de Videojuegos
+Gardening Club=Club de Jardinería
+Info Club=Club de Información
+Light Music Club=Club de Música Ligera
+Martial Arts Club=Club de Artes Marciales
+Newspaper Club=Club de Periodismo
+Occult Club=Club de Ocultismo
+Photography Club=Club de Fotografía
+Science Club=Club de Ciencias
+Sports Club=Club de Deportes
+Student Council=Consejo Estudiantil
+Join Club=Unirse al club

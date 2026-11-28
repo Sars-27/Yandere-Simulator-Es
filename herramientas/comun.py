@@ -49,7 +49,13 @@ def leer(archivo):
 
 def cargar_carpeta(carpeta):
     exactas, patrones = {}, []
-    for f in sorted(Path(carpeta).glob("*.txt")):
+    def prioridad(f):  # el mismo orden que usa el mod (el último gana)
+        n = f.name
+        if n.startswith("Traduccion_previa"): return 1
+        if n == "Plantillas.txt": return 3
+        if n == "Interfaz.txt": return 4
+        return 2
+    for f in sorted(Path(carpeta).glob("*.txt"), key=lambda f: (prioridad(f), f.name)):
         if f.name.startswith("_"):
             continue
         for _, k, v, pat in leer(f):
@@ -57,7 +63,7 @@ def cargar_carpeta(carpeta):
                 continue
             if pat:
                 try:
-                    patrones.append((re.compile(k), v))
+                    patrones.insert(0, (re.compile(k), v))
                 except re.error:
                     pass
             else:
