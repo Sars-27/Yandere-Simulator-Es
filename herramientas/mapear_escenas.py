@@ -1,5 +1,6 @@
 import UnityPy,json,bisect,struct,re,sys,glob,os
-D='../latest/YandereSimulator_Data/'
+# Uso: python mapear_escenas.py <carpeta_del_juego>  (necesita mt.json en la carpeta actual)
+D=str(__import__('pathlib').Path(sys.argv[1])/'YandereSimulator_Data')+'/'
 mt=json.load(open('mt.json'))
 g=UnityPy.load(D+'globalgamemanagers.assets'); gf=list(g.files.values())[0]
 names={}

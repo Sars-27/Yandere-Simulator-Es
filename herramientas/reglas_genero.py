@@ -1,5 +1,5 @@
 import re,sys
-sys.path.insert(0,'../herramientas')
+sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parent))
 from comun import buscar_igual
 from pathlib import Path
 R=[(r'\bla niña\b','la chica'),(r'\bun niño\b(?= aunque| solo)','un chico'),(r'soltero a un ni','soltero a un chi'),(r'uno de sus mayores','uno de sus senpai'),
@@ -84,7 +84,7 @@ R=[(r'\bla niña\b','la chica'),(r'\bun niño\b(?= aunque| solo)','un chico'),(r
 (r'consejero vocacional','orientadora'),(r'\bal consejero\b','a la orientadora'),(r'\bEl consejero\b','La orientadora'),(r'\bel consejero\b','la orientadora'),
 ]
 ids=set(Path(sys.argv[1]).read_text().split())
-d=Path('../traducciones/es')
+d=Path(__file__).resolve().parent.parent/'traducciones'/'es'
 for f,ab in [('Traduccion_previa.txt','P'),('Traduccion_previa_escenas.txt','E'),('Traduccion_previa_juego.txt','J')]:
     p=d/f; raw=p.read_bytes(); bom=raw.startswith(b'\xef\xbb\xbf'); ls=raw.decode('utf-8-sig').splitlines(); n=0
     for i,l in enumerate(ls):
