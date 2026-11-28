@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="InstaladorYandereES.VentanaPrincipal"
+        Title="Yandere Simulator en Español — Instalador"
+        Width="680" Height="600" MinWidth="520" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="#16131A">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="24,20,24,20">
+
+    <StackPanel Grid.Row="0" Spacing="2">
+      <TextBlock Text="Yandere Simulator en Español" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Acento}" />
+      <TextBlock x:Name="TxtVersion" Text="Mod de idioma · versión" Foreground="{StaticResource Tenue}" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Spacing="6" Margin="0,20,0,0">
+      <TextBlock Text="Carpeta del juego" FontWeight="SemiBold" />
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBox x:Name="TxtCarpeta" Grid.Column="0" Watermark="Carpeta que contiene YandereSimulator.exe" />
+        <Button x:Name="BtnExaminar" Grid.Column="1" Content="Examinar…" Margin="8,0,0,0" />
+        <Button x:Name="BtnBuscar" Grid.Column="2" Content="Buscar" Margin="8,0,0,0" />
+      </Grid>
+      <ComboBox x:Name="CmbEncontrados" HorizontalAlignment="Stretch" IsVisible="False" PlaceholderText="Se encontraron varias copias del juego" />
+      <TextBlock x:Name="TxtEstado" TextWrapping="Wrap" Foreground="{StaticResource Tenue}" Text="Buscando el juego…" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="2" Spacing="2" Margin="0,16,0,0">
+      <CheckBox x:Name="ChkRespaldo" IsChecked="True" Content="Respaldar mis partidas guardadas antes de instalar" />
+      <CheckBox x:Name="ChkAcceso" IsChecked="True" Content="Crear acceso directo en el menú de aplicaciones" />
+      <CheckBox x:Name="ChkFuentes" IsChecked="True" Content="Instalar las fuentes de Wine si faltan (winetricks corefonts)" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10" Margin="0,16,0,12">
+      <Button x:Name="BtnInstalar" Content="Instalar" Classes="accent" MinWidth="140" HorizontalContentAlignment="Center" IsEnabled="False" />
+      <Button x:Name="BtnDesinstalar" Content="Desinstalar" MinWidth="120" HorizontalContentAlignment="Center" IsEnabled="False" />
+      <ProgressBar x:Name="Progreso" IsIndeterminate="True" IsVisible="False" Width="120" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <Border Grid.Row="4" Background="#0E0C11" CornerRadius="6" Padding="10">
+      <ScrollViewer x:Name="ScrRegistro">
+        <SelectableTextBlock x:Name="TxtRegistro" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" TextWrapping="Wrap" />
+      </ScrollViewer>
+    </Border>
+
+    <TextBlock Grid.Row="5" Margin="0,10,0,0" FontSize="11" Foreground="{StaticResource Tenue}" TextWrapping="Wrap"
+               Text="Mod de fans, no oficial. Incluye BepInEx y XUnity.AutoTranslator (MIT). No incluye archivos del juego." />
+  </Grid>
+</Window>

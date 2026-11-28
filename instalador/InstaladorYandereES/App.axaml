@@ -1,0 +1,18 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="InstaladorYandereES.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+  </Application.Styles>
+  <Application.Resources>
+    <Color x:Key="SystemAccentColor">#E0457B</Color>
+    <Color x:Key="SystemAccentColorDark1">#C93A6C</Color>
+    <Color x:Key="SystemAccentColorDark2">#B0305E</Color>
+    <Color x:Key="SystemAccentColorLight1">#E85C8D</Color>
+    <Color x:Key="SystemAccentColorLight2">#EE77A0</Color>
+    <Color x:Key="SystemAccentColorLight3">#F393B4</Color>
+    <SolidColorBrush x:Key="Acento">#E0457B</SolidColorBrush>
+    <SolidColorBrush x:Key="Tenue">#A8A3AE</SolidColorBrush>
+  </Application.Resources>
+</Application>

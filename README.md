@@ -3,37 +3,78 @@
 Mod de fans que agrega el **idioma español** a Yandere Simulator: menús, interfaz,
 notificaciones y subtítulos. Las voces se mantienen en inglés.
 
-- Opción **Idioma** en *Opciones → Juego* para cambiar entre Español e English.
-- Traducción instantánea (sin parpadeo de texto en inglés).
-- Funciona en Windows y en Linux (Wine).
+- Opción **Idioma** en *Opciones → Juego* para cambiar entre Español e English en cualquier momento.
+- Traducción instantánea: los textos aparecen en español desde el primer momento, sin parpadeo en inglés.
+- Más de 14 000 frases y 368 patrones (textos con números, nombres, horas…).
+- Funciona en **Windows** y en **Linux** (con Wine).
 
-> Proyecto no oficial. No incluye archivos del juego; necesitas descargar
-> Yandere Simulator desde su página oficial.
+> Proyecto no oficial y sin relación con YandereDev. No incluye archivos del juego:
+> descarga Yandere Simulator desde su página oficial.
 
 ## Instalación
-*(Próximamente: instalador `.exe` para Windows y `.AppImage` para Linux en Releases.)*
 
-## Estructura del repositorio
+Descarga el instalador desde **[Releases](../../releases/latest)**.
+
+### Windows
+1. Descarga `InstaladorYandereES-<versión>-Windows.exe` y ábrelo.
+2. Si aparece *"Windows protegió su PC"*: **Más información → Ejecutar de todas formas**.
+   (Pasa con cualquier programa sin firma digital de pago; puedes comprobar el archivo con `SHA256SUMS`.)
+3. El instalador busca el juego solo. Si no lo encuentra, usa **Examinar…** y elige la carpeta que tiene `YandereSimulator.exe`.
+4. Pulsa **Instalar** y abre el juego como siempre.
+
+### Linux
+1. Descarga `InstaladorYandereES-<versión>-x86_64.AppImage`.
+2. Dale permiso de ejecución (clic derecho → Propiedades → Permisos, o `chmod +x InstaladorYandereES-*.AppImage`) y ábrelo.
+3. Pulsa **Instalar**. Además del mod, el instalador:
+   - crea `Jugar en Español.sh` en la carpeta del juego y un acceso directo en el menú de aplicaciones;
+   - instala las fuentes de Wine si faltan (`winetricks corefonts`), sin ellas los textos se ven vacíos.
+4. Juega con el acceso directo **Yandere Simulator (Español)**.
+
+El lanzador usa un escritorio virtual de Wine en modo ventana sin bordes: así **Alt+Tab no cierra el juego**.
+
+**¿Usas Lutris, Bottles o Steam (Proton)?** Instala el mod con el AppImage eligiendo la carpeta
+del juego y agrega esta variable de entorno en la configuración del juego:
+`WINEDLLOVERRIDES=winhttp=n,b`
+
+### Actualizar o desinstalar
+Abre el instalador de nuevo: **Actualizar** instala la versión nueva conservando tu configuración;
+**Desinstalar** quita solo los archivos del mod (tus partidas no se tocan).
+
+## Preguntas frecuentes
+
+**Veo algunos textos en inglés.** Las frases que todavía no están en el diccionario se traducen
+automáticamente la primera vez (necesita internet) y quedan guardadas. Cada frase que falta se
+anota en `BepInEx/Faltantes_es.txt`. Si quieres ayudar, ¡mándala! (ver *Contribuir*).
+
+**El juego se actualizó y el mod dejó de funcionar.** El instalador avisa si la versión del juego
+es distinta a la probada. Abre un *issue* con la versión del juego y el archivo `BepInEx/LogOutput.log`.
+
+**¿Dónde quedan los respaldos de partidas?** En `Documentos/Yandere Simulator - respaldos/`.
+
+## Contribuir
+Las correcciones de traducción son bienvenidas. Lee [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Para desarrolladores
+
 | Carpeta | Contenido |
 |---|---|
-| `mod/` | Código del plugin de BepInEx (C#) |
-| `traducciones/es/` | Archivos de traducción (`original=traducción`) |
+| `mod/` | Plugin de BepInEx (C#, net472). `mod/referencias` tiene solo las firmas de las clases del juego que se usan |
+| `traducciones/es/` | Archivos de traducción |
 | `config/` | Configuración base de XUnity.AutoTranslator y del mod |
-| `lanzadores/linux/` | Lanzador para Wine con escritorio virtual (evita el crash de Alt+Tab) |
-| `herramientas/` | Scripts para extraer y revisar textos |
-| `instalador/` | Instalador gráfico (Windows y Linux) |
+| `lanzadores/linux/` | Lanzador para Wine |
+| `instalador/` | Instalador gráfico (.NET 10 + Avalonia) |
+| `herramientas/` | Scripts de empaquetado y de revisión de traducciones |
 
-## Compilar el mod
-Requiere .NET SDK y una copia del juego con BepInEx y XUnity.AutoTranslator instalados:
-```
-dotnet build mod -c Release -p:GameDir=/ruta/al/juego
+```bash
+dotnet build mod -c Release                       # solo el mod (no necesita el juego)
+./herramientas/armar_paquete.sh                   # dist/paquete.zip
+./herramientas/publicar.sh                        # instaladores en dist/
+python3 herramientas/validar_traducciones.py      # revisa los archivos de traducción
+python3 herramientas/revisar_faltantes.py <BepInEx/Faltantes_es.txt> salida.txt
 ```
 
-## Traducciones
-Prioridad de carga (la última gana): `Traduccion_previa*` → otros archivos →
-`Plantillas.txt` → `Interfaz.txt` (revisado a mano).
-Formato: `Texto original=Texto traducido`; escapes `\n`, `\=`, `\\`;
-expresiones regulares: `r:"^...$"=... $1`.
+Al subir una etiqueta `vX.Y.Z`, GitHub Actions genera los instaladores y publica el Release
+(el texto sale de `NOVEDADES.md`). La versión se define en `mod/YandereIdioma.csproj`.
 
 ## Licencia
-MIT (ver `LICENSE`). Componentes de terceros en `THIRD_PARTY_NOTICES.md`.
+[MIT](LICENSE). Componentes de terceros en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
