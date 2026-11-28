@@ -5,7 +5,7 @@ notificaciones y subtítulos. Las voces se mantienen en inglés.
 
 - Opción **Idioma** en *Opciones → Juego* para cambiar entre Español e English en cualquier momento.
 - Traducción instantánea: los textos aparecen en español desde el primer momento, sin parpadeo en inglés.
-- Más de 14 000 frases y 368 patrones (textos con números, nombres, horas…).
+- Más de 14 000 frases y 368 patrones (textos con números, nombres, horas…), todo incluido: no necesita internet.
 - Funciona en **Windows** y en **Linux** (con Wine).
 
 > Proyecto no oficial y sin relación con YandereDev. No incluye archivos del juego:
@@ -42,9 +42,10 @@ Abre el instalador de nuevo: **Actualizar** instala la versión nueva conservand
 
 ## Preguntas frecuentes
 
-**Veo algunos textos en inglés.** Las frases que todavía no están en el diccionario se traducen
-automáticamente la primera vez (necesita internet) y quedan guardadas. Cada frase que falta se
-anota en `BepInEx/Faltantes_es.txt`. Si quieres ayudar, ¡mándala! (ver *Contribuir*).
+**Veo algunos textos en inglés.** El mod usa solo las traducciones incluidas (no se conecta a
+internet), y todavía faltan algunas frases. Cada frase que falta se anota en
+`BepInEx/Faltantes_es.txt` y se van agregando en las siguientes versiones. Si quieres ayudar,
+¡mándalas! (ver *Contribuir*).
 
 **El juego se actualizó y el mod dejó de funcionar.** El instalador avisa si la versión del juego
 es distinta a la probada. Abre un *issue* con la versión del juego y el archivo `BepInEx/LogOutput.log`.

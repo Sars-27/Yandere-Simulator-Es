@@ -16,7 +16,7 @@ using UnityEngine;
 
 namespace YandereIdioma
 {
-	[BepInPlugin("yandere.idioma", "Yandere Idioma (Español)", "1.5.0")]
+	[BepInPlugin("yandere.idioma", "Yandere Idioma (Español)", "1.0.0")]
 	[BepInDependency("gravydevsupreme.xunity.autotranslator", BepInDependency.DependencyFlags.SoftDependency)]
 	public class Plugin : BaseUnityPlugin
 	{
@@ -25,6 +25,8 @@ namespace YandereIdioma
 		internal static ConfigEntry<string> Idioma;
 
 		internal static ConfigEntry<bool> Diagnostico;
+
+		internal static ConfigEntry<bool> TraduccionEnLinea;
 
 		private float _nextSync;
 
@@ -35,6 +37,7 @@ namespace YandereIdioma
 			Log = Logger;
 			Idioma = Config.Bind("General", "Idioma", "es", "Idioma del juego: es = Español, en = English. También se cambia desde Opciones > Juego > Idioma.");
 			Diagnostico = Config.Bind("General", "Diagnostico", defaultValue: false, "Escribe en el log la estructura del menú de opciones (para depurar).");
+			TraduccionEnLinea = Config.Bind("General", "TraduccionEnLinea", defaultValue: false, "Traduce en línea (Google/Bing vía XUnity) las frases que no están en los archivos. Desactivado: solo se usan las traducciones incluidas y las frases que faltan se anotan en BepInEx/Faltantes_es.txt.");
 			Harmony harmony = new Harmony("yandere.idioma");
 			harmony.PatchAll(typeof(SettingsPatches));
 			Diccionario.Cargar(Path.Combine(Paths.BepInExRootPath, "Translation/es/Text"));
@@ -565,6 +568,10 @@ namespace YandereIdioma
 				return;
 			}
 			RegistrarFaltante(nucleo);
+			if (!Plugin.TraduccionEnLinea.Value)
+			{
+				return;
+			}
 			if (!Pendientes.Add(nucleo))
 			{
 				return;

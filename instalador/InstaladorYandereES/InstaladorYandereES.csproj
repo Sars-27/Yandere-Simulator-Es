@@ -6,7 +6,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>InstaladorYandereES</AssemblyName>
     <RootNamespace>InstaladorYandereES</RootNamespace>
-    <Version>1.5.0</Version>
+    <Version>1.0.0</Version>
     <Product>Yandere Simulator en Español</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
