@@ -301,7 +301,7 @@ Invincible=Invencible
 Has a stalker.=Tiene un acosador.
 May be a victim of blackmail.=Podría ser víctima de chantaje.
 Unlock for 1 Info Point=Desbloquear por 1 punto de información
-Info Points=Puntos de información
+Info Points=Puntos de info
 Class 2-1, Seat 13=Clase 2-1, asiento 13
 Club: None=Club: ninguno
 Persona: Yandere=Personalidad: Yandere
@@ -528,7 +528,28 @@ Info-chan's Services=Servicios de Info-chan
 Cleaning Blood=Limpiar sangre
 
 // ---------- Fotos ----------
+r:"^Photo of: (.+?)'s Panties$"=Foto de: bragas de $1
 r:"^Photo of: (.+)$"=Foto de: $1
+// Mensajes de Info-chan armados con el nombre de la estudiante
+r:"^A high value target! (.+?)'s panties were in high demand\. You've earned 10 Info Points\.$"=¡Un objetivo valioso! Las bragas de $1 eran muy buscadas. Has ganado 10 puntos de información.
+r:"^Excellent! Now I have a picture of (.+?)'s panties\. You've earned 5 Info Points\.$"=¡Excelente! Ahora tengo una foto de las bragas de $1. Has ganado 5 puntos de información.
+r:"^I already have a picture of (.+?)'s panties\. I don't need this shot\.$"=Ya tengo una foto de las bragas de $1. No necesito esta.
+// Conversación sobre temas (el juego inserta el tema en minúsculas: "cats", "video games"…)
+r:"^Hi, (.+?)! Gosh, I just really love (.+?)\. Can you relate to that at all\?$"=¡Hola, $1! Ay, de verdad me encanta todo lo relacionado con $2. ¿Te pasa lo mismo?
+r:"^Hi, (.+?)! Gosh, I just really hate (.+?)\. Can you relate to that at all\?$"=¡Hola, $1! Ay, de verdad odio todo lo relacionado con $2. ¿Te pasa lo mismo?
+r:"^Hey, (.+?)! Did you know that (.+?) really loves (.+?)[.?!]?$"=¡Oye, $1! ¿Sabías que a $2 le encanta todo lo relacionado con $3?
+r:"^Hey, (.+?)! Did you know that (.+?) really hates (.+?)[.?!]?$"=¡Oye, $1! ¿Sabías que $2 odia todo lo relacionado con $3?
+// Contadores de regalos (nombres cortos para que quepan bajo cada ícono)
+r:"^Finished Homework: (\d+)$"=Tarea hecha: $1
+r:"^Bento: (\d+)$"=Bento: $1
+r:"^Scarf: (\d+)$"=Bufanda: $1
+r:"^Headache Medicine: (\d+)$"=Analgésico: $1
+r:"^Can of Soda: (\d+)$"=Refresco: $1
+r:"^Repaired Toy Doll: (\d+)$"=Muñeca reparada: $1
+r:"^Adult Magazine: (\d+)$"=Revista adulta: $1
+r:"^Improved Painting: (\d+)$"=Pintura mejorada: $1
+r:"^Stack of Flyers: (\d+)$"=Volantes: $1
+r:"^Rose: (\d+)$"=Rosa: $1
 Photo of: Senpai=Foto de: Senpai
 Photo of: Blocked Face=Foto de: cara tapada
 Photo of: Skirt=Foto de: falda
@@ -988,3 +1009,19 @@ Science Club=Club de Ciencias
 Sports Club=Club de Deportes
 Student Council=Consejo Estudiantil
 Join Club=Unirse al club
+// Consejos de pareja (casamentería) y otros mensajes armados por el juego
+r:"^While I was walking around the school, I saw the most adorable kitty! \((.+?)\) Oh, \[c\]\[008000\]I love cats\[-\]\[/c\] so much!$"=¡Mientras caminaba por la escuela vi al gatito más adorable! ($1) ¡Ay, [c][008000]me encantan los gatos[-][/c] muchísimo!
+r:"^Last night, I had a nightmare that everyone at school learned my most embarrassing secret: (.+)$"=Anoche tuve una pesadilla en la que toda la escuela descubría mi secreto más vergonzoso: $1
+r:"^Your rival enjoyed what her suitor said about (.+?)([.!]?)$"=A tu rival le gustó lo que dijo su pretendiente sobre: $1.
+r:"^Your rival disliked what her suitor said about (.+?)([.!]?)$"=A tu rival no le gustó lo que dijo su pretendiente sobre: $1.
+r:"^Your rival was bored when her suitor tried to discuss (.+?)([.!]?)$"=Tu rival se aburrió cuando su pretendiente intentó hablar de: $1.
+r:"^Your rival enjoyed hearing (.+?)([.!]?)$"=A tu rival le gustó oír: $1.
+r:"^Your rival did not appreciate hearing (.+?)([.!]?)$"=A tu rival no le gustó oír: $1.
+r:"^Your rival was bored when her suitor said (.+?)([.!]?)$"=Tu rival se aburrió cuando su pretendiente dijo: $1.
+r:"^Your rival appreciated receiving a (.+?)([.!]?)$"=A tu rival le gustó recibir: $1.
+r:"^Your rival did not appreciate receiving a (.+?)([.!]?)$"=A tu rival no le gustó recibir: $1.
+r:"^Your rival was impressed with the suitor's (.+?)([.!]?)$"=A tu rival le impresionó del pretendiente: $1.
+r:"^The suitor didn't have enough (.+?) to impress your rival\.$"=Al pretendiente le faltó $1 para impresionar a tu rival.
+r:"^Your rival didn't really care when her suitor tried to show off his (.+?)([.!]?)$"=A tu rival le dio igual cuando su pretendiente intentó presumir: $1.
+r:"^(.+?) more points are required in order to make your rival fall in love with her suitor\.$"=Faltan $1 puntos para que tu rival se enamore de su pretendiente.
+r:"^Your rival's affection for the suitor increased by (.+?)([.!]?)$"=El afecto de tu rival por su pretendiente aumentó en $1.

@@ -610,38 +610,108 @@ namespace YandereIdioma
 			return false;
 		}
 
-		private static readonly Regex Referencia = new Regex(@"\$\$|\$(\d+)", RegexOptions.Compiled);
+		// $$ (signo $), ${N} (grupo N, sin ambigüedad con dígitos que siguen) o $N.
+		private static readonly Regex Referencia = new Regex(@"\$\$|\$\{(\d+)\}|\$(\d+)", RegexOptions.Compiled);
 
-		/// Como Match.Result, pero cada parte insertada ($1, $2…) también se traduce si está en el diccionario
+		/// Como Match.Result, pero cada parte insertada ($1, ${1}…) también se traduce si está en el diccionario
 		/// (nombres de clubes, objetos, temas…). Los nombres de personas y los números quedan igual.
 		private static string Expandir(Match m, string plantilla)
 		{
 			return Referencia.Replace(plantilla, (Match r) =>
 			{
-				if (!r.Groups[1].Success)
+				string digitos;
+				string resto = "";
+				int n;
+				if (r.Groups[1].Success)
+				{
+					if (!int.TryParse(r.Groups[1].Value, out n) || n >= m.Groups.Count)
+					{
+						return "";
+					}
+				}
+				else if (r.Groups[2].Success)
+				{
+					digitos = r.Groups[2].Value;
+					while (!int.TryParse(digitos, out n) || n >= m.Groups.Count)
+					{
+						if (digitos.Length <= 1)
+						{
+							return r.Value;
+						}
+						resto = digitos[digitos.Length - 1] + resto;
+						digitos = digitos.Substring(0, digitos.Length - 1);
+					}
+				}
+				else
 				{
 					return "$";
 				}
-				string digitos = r.Groups[1].Value;
-				string resto = "";
-				int n;
-				while (!int.TryParse(digitos, out n) || n >= m.Groups.Count)
-				{
-					if (digitos.Length <= 1)
-					{
-						return r.Value;
-					}
-					resto = digitos[digitos.Length - 1] + resto;
-					digitos = digitos.Substring(0, digitos.Length - 1);
-				}
 				string parte = m.Groups[n].Value;
 				string nucleo = parte.Trim();
-				if (nucleo.Length > 1 && Exactas.TryGetValue(nucleo, out var t))
+				string t;
+				if (nucleo.Length > 1 && BuscarParte(nucleo, out t))
 				{
 					parte = parte.Replace(nucleo, t);
 				}
 				return parte + resto;
 			});
+		}
+
+		/// Busca una parte insertada en el diccionario. Si el juego la escribe en minúsculas
+		/// ("cats", "video games"), prueba con mayúscula inicial y devuelve la traducción en minúsculas.
+		private static bool BuscarParte(string nucleo, out string t)
+		{
+			if (Exactas.TryGetValue(nucleo, out t))
+			{
+				return true;
+			}
+			if (!char.IsLower(nucleo[0]))
+			{
+				return false;
+			}
+			string capital = char.ToUpper(nucleo[0]) + nucleo.Substring(1);
+			string titulo = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(nucleo);
+			if (Exactas.TryGetValue(capital, out t) || Exactas.TryGetValue(titulo, out t))
+			{
+				if (t.Length > 1 && !char.IsUpper(t[1]))
+				{
+					t = char.ToLower(t[0]) + t.Substring(1);
+				}
+				return true;
+			}
+			return false;
+		}
+
+		private static readonly Regex Espacios = new Regex(@"[\s@]+", RegexOptions.Compiled);
+
+		/// Los textos de tutoriales usan "@@" para separar párrafos y el juego a veces los cambia por
+		/// saltos de línea antes de mostrarlos: se comparan sin tener en cuenta espacios, saltos ni "@".
+		private static string Normalizar(string s)
+		{
+			return Espacios.Replace(s, " ").Trim();
+		}
+
+		private static Dictionary<string, string> _normalizadas;
+
+		private static bool BuscarNormalizada(string text, out string value)
+		{
+			value = null;
+			if (text.IndexOf('@') < 0 && text.IndexOf('\n') < 0)
+			{
+				return false;
+			}
+			if (_normalizadas == null)
+			{
+				_normalizadas = new Dictionary<string, string>(StringComparer.Ordinal);
+				foreach (KeyValuePair<string, string> e in Exactas)
+				{
+					if (e.Key.IndexOf('@') >= 0 || e.Key.IndexOf('\n') >= 0)
+					{
+						_normalizadas[Normalizar(e.Key)] = e.Value;
+					}
+				}
+			}
+			return _normalizadas.TryGetValue(Normalizar(text), out value);
 		}
 
 		public static bool Traducir(string original, out string traducido)
@@ -672,6 +742,10 @@ namespace YandereIdioma
 			if (!Exactas.TryGetValue(text, out var value) && text.IndexOf('\r') >= 0)
 			{
 				Exactas.TryGetValue(text.Replace("\r", ""), out value);
+			}
+			if (value == null)
+			{
+				BuscarNormalizada(text, out value);
 			}
 			if (value == null)
 			{

@@ -5,6 +5,19 @@
 El instalador encuentra el juego solo, respalda tus partidas e instala el mod.
 El idioma se cambia en *Opciones → Juego → Idioma*.
 
+## Versión 1.0.1 — correcciones del primer beta test
+- Corregido: textos que mostraban `${1}` / `${2}` en lugar de los datos (día y semana en el HUD, club disuelto, tutoriales y otros 220 patrones).
+- Corregido: el tutorial de Visión Yandere (y otros textos largos) se reemplazaban por "${1} y ${2}.".
+- Revisados a mano los 224 patrones de frases con nombres y números (finales del día, policía, clubes, rivales):
+  género femenino de la protagonista, tuteo, "orientadora" en vez de "consejero" y frases mal traducidas.
+- Traducidos los 21 tutoriales de Info-chan, la descripción del uniforme limpio, los contadores de regalos,
+  los mensajes de Info-chan sobre fotos y las frases al hablar de temas con un estudiante.
+- "Puntos de información" se acorta a "Puntos de info" para que no se corte en el menú de Entregas.
+- Menús de Info-chan con nombres unificados: "Entregas" (antes "Gotas") y "Planes".
+- Más de 420 textos nuevos traducidos tras revisar todo el juego: los planes de Info-chan (Osana, Amai, Raibaru…),
+  el periódico Akademi Daily, las cartas de los padres, los consejos de la asesina de los 80, los encargos de chantaje,
+  los diálogos de tareas, el diario y la revista de la rival, las publicaciones de los estudiantes y los consejos de pareja.
+
 ## Versión 1.0.0 — primera versión
 - Menús, interfaz, notificaciones y subtítulos en español (las voces siguen en inglés).
 - Opción **Idioma** en *Opciones → Juego* para cambiar entre Español e English.
