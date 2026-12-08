@@ -1109,3 +1109,11 @@ You could use this information to determine what traits she's attracted to.=Podr
 You find a diary in your rival's bookbag.=Encuentras un diario en la mochila de tu rival.
 You find a magazine in your rival's bookbag.=Encuentras una revista en la mochila de tu rival.
 Your rival has drawn hearts next to certain boys.=Tu rival dibujó corazones junto a ciertos chicos.
+
+// ---------- Textos nuevos de la build del 1 de diciembre de 2026 ----------
+// Tutorial de Kokona: recordatorio de controles
+Left Shift to run.\n1, 2, 3, 4 to open weapon menu.=Shift izquierdo para correr.\n1, 2, 3, 4 para abrir el menú de armas.
+LB to run.\nD-Pad to open weapon menu.=LB para correr.\nCruceta para abrir el menú de armas.
+// Líder de club al expulsarte por no ir a las actividades (archivos de ClubLeaders)
+You never showed up to club activities. We don't need someone in the club who doesn't take it seriously.=Nunca viniste a las actividades del club. No necesitamos a alguien en el club que no se lo tome en serio.
+Close Menu=Cerrar menú

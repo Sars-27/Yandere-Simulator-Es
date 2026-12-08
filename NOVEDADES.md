@@ -5,6 +5,13 @@
 El instalador encuentra el juego solo, respalda tus partidas e instala el mod.
 El idioma se cambia en *Opciones → Juego → Idioma*.
 
+## Versión 1.0.2 — compatible con la actualización del juego del 1 de diciembre de 2026
+- Probado con la nueva build de Yandere Simulator (sigue usando Unity 6000.2.8f1): el mod funciona sin cambios.
+- Traducidos los textos nuevos de la actualización:
+  - el recordatorio de controles del tutorial de Kokona ("Shift izquierdo para correr…" / "LB para correr…");
+  - la explicación del líder del club cuando te expulsa por no ir a las actividades;
+  - el botón "Cerrar menú".
+
 ## Versión 1.0.1 — correcciones del primer beta test
 - Corregido: textos que mostraban `${1}` / `${2}` en lugar de los datos (día y semana en el HUD, club disuelto, tutoriales y otros 220 patrones).
 - Corregido: el tutorial de Visión Yandere (y otros textos largos) se reemplazaban por "${1} y ${2}.".
