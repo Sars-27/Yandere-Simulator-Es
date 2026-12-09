@@ -42,6 +42,14 @@ namespace YandereIdioma
 			harmony.PatchAll(typeof(SettingsPatches));
 			Diccionario.Cargar(Path.Combine(Paths.BepInExRootPath, "Translation/es/Text"));
 			harmony.PatchAll(typeof(EtiquetasPatches));
+			try
+			{
+				harmony.PatchAll(typeof(GraficaPatches));
+			}
+			catch (Exception ex)
+			{
+				Log.LogWarning("No se pudo traducir la gráfica de reputación: " + ex.Message);
+			}
 			Log.LogInfo("Yandere Idioma cargado. Idioma actual: " + Idioma.Value);
 		}
 
@@ -772,6 +780,45 @@ namespace YandereIdioma
 			return true;
 		}
 	}
+	// La gráfica de reputación (RadarChart, en Assembly-CSharp-firstpass) no usa UILabel:
+	// dibuja cada letra con la fuente en drawText. Se traduce el texto justo antes de dibujarlo.
+	[HarmonyPatch]
+	internal static class GraficaPatches
+	{
+		private static readonly Dictionary<string, string> Cache = new Dictionary<string, string>();
+
+		private static MethodBase TargetMethod()
+		{
+			Type tipo = AccessTools.TypeByName("RadarChart") ?? throw new Exception("no existe la clase RadarChart");
+			return AccessTools.Method(tipo, "drawText") ?? throw new Exception("no existe RadarChart.drawText");
+		}
+
+		private static void Prefix(ref string text, Font font)
+		{
+			if (!Plugin.EsEspanol || string.IsNullOrEmpty(text))
+			{
+				return;
+			}
+			try
+			{
+				if (!Cache.TryGetValue(text, out var traducido))
+				{
+					traducido = Diccionario.Traducir(text, out var t) ? t : null;
+					Cache[text] = traducido;
+				}
+				if (traducido != null)
+				{
+					// Las fuentes dinámicas solo tienen las letras pedidas: sin esto faltarían letras nuevas.
+					font?.RequestCharactersInTexture(traducido);
+					text = traducido;
+				}
+			}
+			catch
+			{
+			}
+		}
+	}
+
 	[HarmonyPatch]
 	internal static class EtiquetasPatches
 	{
