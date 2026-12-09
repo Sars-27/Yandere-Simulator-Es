@@ -4,8 +4,9 @@
         Title="Yandere Simulator en Español — Instalador"
         Width="680" Height="600" MinWidth="520" MinHeight="480"
         WindowStartupLocation="CenterScreen"
+        Icon="/Recursos/icono.png"
         Background="#16131A">
-  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="24,20,24,20">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="24,20,24,20">
 
     <StackPanel Grid.Row="0" Spacing="2">
       <TextBlock Text="Yandere Simulator en Español" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Acento}" />
@@ -35,13 +36,22 @@
       <ProgressBar x:Name="Progreso" IsIndeterminate="True" IsVisible="False" Width="120" VerticalAlignment="Center" />
     </StackPanel>
 
-    <Border Grid.Row="4" Background="#0E0C11" CornerRadius="6" Padding="10">
+    <!-- Resultado de la última acción: éxito o error, con el siguiente paso -->
+    <Border x:Name="PanelResultado" Grid.Row="4" IsVisible="False" Margin="0,0,0,12"
+            CornerRadius="6" BorderThickness="1" Padding="12,10">
+      <Grid ColumnDefinitions="Auto,*">
+        <PathIcon x:Name="IcoResultado" Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,10,0" />
+        <SelectableTextBlock x:Name="TxtResultado" Grid.Column="1" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="5" Background="#0E0C11" CornerRadius="6" Padding="10">
       <ScrollViewer x:Name="ScrRegistro">
         <SelectableTextBlock x:Name="TxtRegistro" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" TextWrapping="Wrap" />
       </ScrollViewer>
     </Border>
 
-    <TextBlock Grid.Row="5" Margin="0,10,0,0" FontSize="11" Foreground="{StaticResource Tenue}" TextWrapping="Wrap"
+    <TextBlock Grid.Row="6" Margin="0,10,0,0" FontSize="11" Foreground="{StaticResource Tenue}" TextWrapping="Wrap"
                Text="Mod de fans, no oficial. Incluye BepInEx y XUnity.AutoTranslator (MIT). No incluye archivos del juego." />
   </Grid>
 </Window>

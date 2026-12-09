@@ -291,7 +291,8 @@ public sealed class Instalacion
 
     // ---------------------------------------------------------------- Desinstalar
 
-    public void Desinstalar(string carpeta)
+    /// Devuelve false si en esa carpeta no había nada instalado con este instalador.
+    public bool Desinstalar(string carpeta)
     {
         carpeta = Path.GetFullPath(carpeta);
         var lista = LeerManifiesto(carpeta);
@@ -300,7 +301,7 @@ public sealed class Instalacion
             _log("No hay una instalación hecha con este instalador en esa carpeta.");
             if (LeerVersionMod(carpeta) == "manual")
                 _log("Se detectó una instalación manual: bórrala a mano (winhttp.dll, doorstop_config.ini, BepInEx).");
-            return;
+            return false;
         }
         foreach (var rel in lista) BorrarArchivo(carpeta, rel);
         BorrarArchivo(carpeta, Manifiesto);
@@ -311,6 +312,7 @@ public sealed class Instalacion
             BorrarSiVacia(Path.Combine(carpeta, d));
         _log($"Desinstalado: se borraron {lista.Count} archivos. Se conservaron tus partidas y las traducciones generadas al jugar (BepInEx/Translation).");
         _log("El juego vuelve a estar en inglés.");
+        return true;
     }
 
     // ---------------------------------------------------------------- Utilidades

@@ -5,6 +5,14 @@
 El instalador encuentra el juego solo, respalda tus partidas e instala el mod.
 El idioma se cambia en *Opciones → Juego → Idioma*.
 
+## Versión 1.0.4 — instalador más claro
+- Al terminar, el instalador muestra el resultado bien visible: en verde si salió bien (con cómo jugar) o en rojo con el problema y qué hacer (por ejemplo, "cierra el juego y vuelve a intentarlo").
+- "Desinstalar" ahora pide confirmación antes de borrar nada.
+- Corregido: al pulsar "Buscar" otra vez, el estado podía quedarse en "Buscando el juego…".
+- Mientras instala, ya no se puede cambiar la carpeta ni las opciones.
+- Corregidos dos casos en los que el instalador podía cerrarse solo (errores al buscar el juego o al abrir el selector de carpetas).
+- El instalador tiene icono propio en Windows y Linux.
+
 ## Versión 1.0.3 — ficha de los estudiantes
 - Traducidas las descripciones de todos los estudiantes (*Información adicional*): 191 textos de la escuela actual y del modo 1980.
 - Corregido: la gráfica de reputación de la ficha mostraba "Liked", "Respected" y "Feared" en inglés. Ahora dice Querido, Respetado y Temido.
