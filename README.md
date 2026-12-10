@@ -74,6 +74,10 @@ python3 herramientas/validar_traducciones.py      # revisa los archivos de tradu
 python3 herramientas/revisar_faltantes.py <BepInEx/Faltantes_es.txt> salida.txt
 ```
 
+Cuando salga una actualización del juego y se compruebe que el mod funciona, agrega el SHA-256 de su
+`YandereSimulator_Data/Managed/Assembly-CSharp.dll` a `BuildsProbadas` en `instalador/InstaladorYandereES/Instalacion.cs`
+(`sha256sum`). Así el instalador no muestra el aviso de versión no probada.
+
 Al subir una etiqueta `vX.Y.Z`, GitHub Actions genera los instaladores y publica el Release
 (el texto sale de `NOVEDADES.md`). La versión se define en `mod/YandereIdioma.csproj`.
 

@@ -31,7 +31,8 @@ internal static class Program
                     foreach (var c in Instalacion.Buscar())
                     {
                         var e = Instalacion.Revisar(c);
-                        Console.WriteLine($"{c}  (Unity {e.VersionUnity ?? "?"}, mod {e.VersionMod ?? "no instalado"})");
+                        var build = e.BuildProbada switch { true => "probada", false => "no probada", null => "?" };
+                        Console.WriteLine($"{c}  (Unity {e.VersionUnity ?? "?"}, build {build}, mod {e.VersionMod ?? "no instalado"})");
                     }
                     return 0;
                 case "--instalar" when args.Length > 1:

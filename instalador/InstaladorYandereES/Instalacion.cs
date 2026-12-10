@@ -5,13 +5,15 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace InstaladorYandereES;
 
 /// Información de una carpeta del juego.
-public sealed record EstadoJuego(string Carpeta, bool Valida, string? VersionUnity, string? VersionMod);
+/// BuildProbada: null si no se pudo leer; false si el código del juego no coincide con ninguna build probada.
+public sealed record EstadoJuego(string Carpeta, bool Valida, string? VersionUnity, string? VersionMod, bool? BuildProbada = null);
 
 public sealed class OpcionesInstalacion
 {
@@ -27,6 +29,16 @@ public sealed class Instalacion
     private const string Manifiesto = CarpetaMod + "/manifiesto.txt";
     private const string Lanzador = "Jugar en Español.sh";
     private const string UnityProbada = "6000.2.8f1";
+
+    // SHA-256 de YandereSimulator_Data/Managed/Assembly-CSharp.dll de cada build del juego
+    // con la que se probó el mod. Agregar la huella nueva al comprobar una actualización del juego.
+    private static readonly HashSet<string> BuildsProbadas = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ba1cad558f9a7661e7e8da093cf071d9ecca313beab3d2ab96134a2a7c3708a4", // 14 nov 2026
+        "91e30532a34d1b297eb267af85cdfb5f3ca24c490c65b82410a4b8476133b376", // 1 dic 2026
+    };
+
+    private const int RespaldosGuardados = 10;
 
     // Archivos de configuración del usuario: si ya existen no se pisan.
     private static readonly HashSet<string> ConservarSiExiste = new(StringComparer.OrdinalIgnoreCase)
@@ -71,7 +83,29 @@ public sealed class Instalacion
     public static EstadoJuego Revisar(string carpeta)
     {
         if (!EsCarpetaDelJuego(carpeta)) return new EstadoJuego(carpeta, false, null, null);
-        return new EstadoJuego(carpeta, true, LeerVersionUnity(carpeta), LeerVersionMod(carpeta));
+        return new EstadoJuego(carpeta, true, LeerVersionUnity(carpeta), LeerVersionMod(carpeta), EsBuildProbada(carpeta));
+    }
+
+    // Revisar se llama en cada cambio del campo de texto: la huella se guarda por archivo, tamaño y fecha.
+    private static readonly Dictionary<string, (long, DateTime, bool?)> HuellasLeidas = new();
+
+    public static bool? EsBuildProbada(string carpeta)
+    {
+        try
+        {
+            var dll = new FileInfo(Path.Combine(carpeta, "YandereSimulator_Data", "Managed", "Assembly-CSharp.dll"));
+            if (!dll.Exists) return null;
+            lock (HuellasLeidas)
+            {
+                if (HuellasLeidas.TryGetValue(dll.FullName, out var c) && c.Item1 == dll.Length && c.Item2 == dll.LastWriteTimeUtc)
+                    return c.Item3;
+            }
+            using var s = dll.OpenRead();
+            bool? probada = BuildsProbadas.Contains(Convert.ToHexString(SHA256.HashData(s)));
+            lock (HuellasLeidas) HuellasLeidas[dll.FullName] = (dll.Length, dll.LastWriteTimeUtc, probada);
+            return probada;
+        }
+        catch { return null; }
     }
 
     /// Lee la versión de Unity de la cabecera de globalgamemanagers (p. ej. "6000.2.8f1").
@@ -173,6 +207,8 @@ public sealed class Instalacion
         _log($"Unity: {estado.VersionUnity ?? "desconocida"}");
         if (!UnityEsProbada(estado.VersionUnity))
             _log($"AVISO: el mod se probó con Unity {UnityProbada}. Si el juego se actualizó, podría fallar.");
+        else if (estado.BuildProbada == false)
+            _log("AVISO: esta versión del juego es distinta a las probadas con el mod. Debería funcionar, pero si ves errores, avísanos.");
 
         ComprobarEscritura(carpeta);
         if (op.RespaldarPartidas) RespaldarPartidas(carpeta);
@@ -341,6 +377,34 @@ public sealed class Instalacion
             if (Directory.Exists(d)) n += CopiarCarpeta(d, Path.Combine(destino, sub));
         }
         _log(n > 0 ? $"Respaldo de partidas: {n} archivos en {destino}" : "No hay partidas guardadas que respaldar.");
+        if (n > 0) LimpiarRespaldos(Path.GetDirectoryName(destino)!);
+    }
+
+    /// Conserva solo los últimos respaldos (las carpetas con fecha que crea este instalador).
+    private void LimpiarRespaldos(string carpetaRespaldos)
+    {
+        try
+        {
+            var viejos = Directory.GetDirectories(carpetaRespaldos)
+                .Where(d => Regex.IsMatch(Path.GetFileName(d), @"^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$"))
+                .OrderByDescending(d => Path.GetFileName(d), StringComparer.Ordinal)
+                .Skip(RespaldosGuardados)
+                .ToList();
+            foreach (var d in viejos) Directory.Delete(d, true);
+            if (viejos.Count > 0)
+                _log($"Se borraron {viejos.Count} respaldos antiguos (se guardan los últimos {RespaldosGuardados}).");
+        }
+        catch (Exception ex) { _log("AVISO: no se pudieron borrar los respaldos antiguos: " + ex.Message); }
+    }
+
+    /// Abre el juego: en Linux con el lanzador de Wine, en Windows con el .exe.
+    public static void Jugar(string carpeta)
+    {
+        var psi = EsLinux
+            ? new ProcessStartInfo(Path.Combine(carpeta, Lanzador)) { UseShellExecute = false }
+            : new ProcessStartInfo(Path.Combine(carpeta, "YandereSimulator.exe")) { UseShellExecute = true };
+        psi.WorkingDirectory = carpeta;
+        Process.Start(psi)?.Dispose();
     }
 
     private static int CopiarCarpeta(string origen, string destino)

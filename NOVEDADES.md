@@ -5,6 +5,25 @@
 El instalador encuentra el juego solo, respalda tus partidas e instala el mod.
 El idioma se cambia en *Opciones → Juego → Idioma*.
 
+## Versión 1.0.5 — final del día e instalador más útil
+**Traducción**
+- Traducida la escena de la policía al final del día cuando encuentra el arma homicida ("La policía descubre unas tijeras manchadas con la sangre de…"), para las 49 armas del juego y con una o varias víctimas.
+- Corregido: "Ayano is arrested by the police. She nunca tendrá a Senpai." salía a medio traducir. Ahora: "La policía arresta a Ayano. Nunca tendrá a Senpai."
+- Corregidas otras dos frases que una regla más general traducía mal ("The student's stolen phone…" y el mensaje del presidente del club cuando alguien te odia y te teme).
+- Traducido el juicio de Ryoba (modo 1980): cómo fue eliminada cada rival, las estadísticas de las 11 semanas, los testigos y el rango final.
+- Traducida la pantalla de estadísticas del modo 1980 (rivales, forma de eliminación y detalles).
+- Traducidas las opciones de tortura del sótano tal como las muestra el juego ahora (con el porcentaje que sube con Psicología).
+- Los textos de varias líneas que no estén completos en el diccionario ahora se traducen línea por línea, en vez de quedar enteros en inglés.
+
+**Instalador**
+- Botón **Jugar ahora** al terminar de instalar.
+- El instalador reconoce las versiones del juego probadas con el mod. Si tienes una más nueva, lo avisa en ámbar (antes solo revisaba la versión de Unity, que no cambia con cada actualización).
+- El estado de la carpeta habla en lenguaje simple; los detalles técnicos quedan en el registro.
+- Si hay varias copias del juego, se indica cuántas y se pide elegir una.
+- El registro explica para qué sirve antes de instalar y tiene un botón **Copiar registro** para reportar problemas.
+- Enlaces a **Ayuda** y **Reportar un problema**.
+- Se guardan solo los últimos 10 respaldos de partidas, para no llenar el disco.
+
 ## Versión 1.0.4 — instalador más claro
 - Al terminar, el instalador muestra el resultado bien visible: en verde si salió bien (con cómo jugar) o en rojo con el problema y qué hacer (por ejemplo, "cierra el juego y vuelve a intentarlo").
 - "Desinstalar" ahora pide confirmación antes de borrar nada.

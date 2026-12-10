@@ -19,7 +19,17 @@ public partial class VentanaPrincipal : Window
     private static readonly Geometry IconoError = Geometry.Parse(
         "M11 15h2v2h-2zm0-8h2v6h-2zm1-5C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2zm0 18a8 8 0 0 1-8-8 8 8 0 0 1 8-8 8 8 0 0 1 8 8 8 8 0 0 1-8 8z");
 
+    private static readonly Geometry IconoInfo = Geometry.Parse(
+        "M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z");
+    private static readonly Geometry IconoAviso = Geometry.Parse("M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z");
+
+    private static readonly IBrush ColorExito = new SolidColorBrush(Color.Parse("#9BE5B6"));
+    private static readonly IBrush ColorAviso = new SolidColorBrush(Color.Parse("#F2C46D"));
+
+    private enum Estado { Info, Listo, Aviso }
+
     private readonly string _version;
+    private string _carpetaInstalada = "";
     private bool _ocupado;
 
     public VentanaPrincipal()
@@ -48,18 +58,58 @@ public partial class VentanaPrincipal : Window
         {
             if (await ConfirmarDesinstalarAsync()) await EjecutarAsync(false);
         };
+        BtnCopiar.Click += async (_, _) => await CopiarRegistroAsync();
+        BtnJugar.Click += (_, _) => Jugar();
         Opened += async (_, _) => await BuscarAsync();
+    }
+
+    private void MostrarEstado(Estado tipo, string texto)
+    {
+        IcoEstado.Data = tipo switch { Estado.Listo => IconoExito, Estado.Aviso => IconoAviso, _ => IconoInfo };
+        var tenue = (IBrush?)this.FindResource("Tenue");
+        IcoEstado.Foreground = tipo switch { Estado.Listo => ColorExito, Estado.Aviso => ColorAviso, _ => tenue };
+        TxtEstado.Foreground = tipo == Estado.Aviso ? ColorAviso : tenue;
+        TxtEstado.Text = texto;
+    }
+
+    private void ActualizarRegistroVacio()
+    {
+        bool vacio = string.IsNullOrEmpty(TxtRegistro.Text);
+        TxtRegistroVacio.IsVisible = vacio;
+        BtnCopiar.IsEnabled = !vacio;
+    }
+
+    private async Task CopiarRegistroAsync()
+    {
+        var portapapeles = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (portapapeles == null || string.IsNullOrEmpty(TxtRegistro.Text)) return;
+        await portapapeles.SetTextAsync(TxtRegistro.Text);
+        BtnCopiar.Content = "Copiado";
+        await Task.Delay(1500);
+        BtnCopiar.Content = "Copiar registro";
+    }
+
+    private void Jugar()
+    {
+        try { Instalacion.Jugar(_carpetaInstalada); }
+        catch (Exception ex)
+        {
+            Registrar("No se pudo abrir el juego: " + ex.Message);
+            MostrarResultado(false, "No se pudo abrir el juego desde aquí. Ábrelo como siempre"
+                + (Instalacion.EsLinux ? " con «Jugar en Español.sh»." : " con YandereSimulator.exe."));
+        }
     }
 
     private void Registrar(string linea) => Dispatcher.UIThread.Post(() =>
     {
         TxtRegistro.Text += linea + Environment.NewLine;
+        ActualizarRegistroVacio();
         ScrRegistro.ScrollToEnd();
     });
 
     private async Task BuscarAsync()
     {
-        TxtEstado.Text = "Buscando el juego…";
+        MostrarEstado(Estado.Info, "Buscando el juego…");
         BtnBuscar.IsEnabled = false;
         var encontrados = new List<string>();
         try { encontrados = await Task.Run(Instalacion.Buscar); }
@@ -69,7 +119,8 @@ public partial class VentanaPrincipal : Window
         // Si mientras tanto empezó una instalación, no se cambia la carpeta elegida.
         if (_ocupado) return;
         CmbEncontrados.ItemsSource = encontrados;
-        CmbEncontrados.IsVisible = encontrados.Count > 1;
+        CmbEncontrados.IsVisible = TxtCopias.IsVisible = encontrados.Count > 1;
+        TxtCopias.Text = $"Se encontraron {encontrados.Count} copias del juego. Elige cuál usar:";
         if (encontrados.Count > 0)
         {
             TxtCarpeta.Text = encontrados[0];
@@ -79,7 +130,7 @@ public partial class VentanaPrincipal : Window
         // y el estado se quedaría en "Buscando el juego…".
         ActualizarEstado();
         if (encontrados.Count == 0 && string.IsNullOrWhiteSpace(TxtCarpeta.Text))
-            TxtEstado.Text = "No se encontró el juego automáticamente. Usa «Examinar…» y elige la carpeta que contiene YandereSimulator.exe.";
+            MostrarEstado(Estado.Info, "No se encontró el juego automáticamente. Usa «Examinar…» y elige la carpeta que contiene YandereSimulator.exe.");
     }
 
     private async void Examinar(object? sender, RoutedEventArgs e)
@@ -107,20 +158,27 @@ public partial class VentanaPrincipal : Window
         var est = Instalacion.Revisar(carpeta);
         if (!est.Valida)
         {
-            TxtEstado.Text = carpeta.Length == 0 ? "Elige la carpeta del juego." : "Esa carpeta no tiene YandereSimulator.exe y YandereSimulator_Data.";
+            MostrarEstado(Estado.Info, carpeta.Length == 0
+                ? "Elige la carpeta del juego."
+                : "Esa carpeta no tiene YandereSimulator.exe y YandereSimulator_Data. Elige la carpeta principal del juego.");
             BtnInstalar.IsEnabled = BtnDesinstalar.IsEnabled = false;
             BtnInstalar.Content = "Instalar";
             return;
         }
-        var unity = est.VersionUnity ?? "desconocida";
-        var aviso = Instalacion.UnityEsProbada(est.VersionUnity) ? "" : "  ⚠ Versión del juego distinta a la probada; podría no funcionar.";
-        TxtEstado.Text = est.VersionMod switch
+        var mod = est.VersionMod switch
         {
-            null => $"✔ Juego encontrado (Unity {unity}). El mod no está instalado.{aviso}",
-            "manual" => $"✔ Juego encontrado (Unity {unity}). Hay una instalación manual del mod; se actualizará.{aviso}",
-            var v when v == _version => $"✔ Juego encontrado (Unity {unity}). El mod {v} ya está instalado.{aviso}",
-            var v => $"✔ Juego encontrado (Unity {unity}). Mod instalado: {v} → se actualizará a {_version}.{aviso}",
+            null => "El mod no está instalado.",
+            "manual" => "Tiene una versión antigua del mod instalada a mano; se reemplazará.",
+            var v when v == _version => $"El mod {v} ya está instalado.",
+            var v => $"Tiene el mod {v}; se actualizará a {_version}.",
         };
+        // Los detalles técnicos (versión de Unity) quedan en el registro al instalar.
+        if (!Instalacion.UnityEsProbada(est.VersionUnity))
+            MostrarEstado(Estado.Aviso, $"Juego encontrado. {mod} Esta versión del juego cambió mucho respecto a la probada: el mod podría no funcionar.");
+        else if (est.BuildProbada == false)
+            MostrarEstado(Estado.Aviso, $"Juego encontrado. {mod} Esta versión del juego es más nueva que la probada: debería funcionar, pero algunos textos nuevos pueden salir en inglés.");
+        else
+            MostrarEstado(Estado.Listo, $"Juego encontrado. {mod}");
         BtnInstalar.Content = est.VersionMod == null ? "Instalar" : est.VersionMod == _version ? "Reinstalar" : "Actualizar";
         BtnInstalar.IsEnabled = !_ocupado;
         BtnDesinstalar.IsEnabled = !_ocupado && est.VersionMod != null && est.VersionMod != "manual";
@@ -149,6 +207,7 @@ public partial class VentanaPrincipal : Window
         Bloquear(true);
         PanelResultado.IsVisible = false;
         TxtRegistro.Text = "";
+        ActualizarRegistroVacio();
         bool ok = false;
         string mensaje;
         try
@@ -179,7 +238,8 @@ public partial class VentanaPrincipal : Window
             Bloquear(false);
             ActualizarEstado();
         }
-        MostrarResultado(ok, mensaje);
+        _carpetaInstalada = carpeta;
+        MostrarResultado(ok, mensaje, jugar: ok && instalar);
     }
 
     /// Explica el error en lenguaje simple y dice qué hacer.
@@ -199,8 +259,9 @@ public partial class VentanaPrincipal : Window
         };
     }
 
-    private void MostrarResultado(bool ok, string texto)
+    private void MostrarResultado(bool ok, string texto, bool jugar = false)
     {
+        BtnJugar.IsVisible = jugar;
         // Tintes del mismo tono que el texto, sobre el fondo oscuro de la ventana.
         var (fondo, borde, color) = ok
             ? (Color.Parse("#132A1D"), Color.Parse("#2E7D4F"), Color.Parse("#9BE5B6"))

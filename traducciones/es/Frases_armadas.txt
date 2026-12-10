@@ -1,0 +1,101 @@
+// Frases que el juego arma en varios pasos y que la búsqueda de plantillas simples no detecta.
+
+// Juicio de Ryoba (modo 1980, CourtroomScript): "<rival> <cómo fue eliminada>."
+// El nombre va sin puntos ([^.]) para que estas reglas no se coman frases más largas.
+r:"^([^.]+?) was killed with a weapon\.$"=${1} fue asesinada con un arma.
+r:"^([^.]+?) made friends with Ryoba\.$"=${1} se hizo amiga de Ryoba.
+r:"^([^.]+?) was drugged and kidnapped\.$"=${1} fue drogada y secuestrada.
+r:"^([^.]+?) was bullied until she withdrew from Akademi\.$"=${1} sufrió acoso hasta que dejó Akademi.
+r:"^([^.]+?) was burned to death\.$"=${1} murió quemada.
+r:"^([^.]+?) was crushed to death\.$"=${1} murió aplastada.
+r:"^([^.]+?) drowned to death\.$"=${1} murió ahogada.
+r:"^([^.]+?) was electrocuted to death\.$"=${1} murió electrocutada.
+r:"^([^.]+?) was expelled from Akademi\.$"=${1} fue expulsada de Akademi.
+r:"^([^.]+?) was killed by the whirling blades of an air vent fan\.$"=${1} murió por las aspas del ventilador de un conducto de aire.
+r:"^([^.]+?) was arrested by the police\.$"=${1} fue arrestada por la policía.
+r:"^([^.]+?) was kidnapped\.$"=${1} fue secuestrada.
+r:"^([^.]+?) entered a relationship with someone other than Senpai\.$"=${1} empezó una relación con alguien que no es Senpai.
+r:"^([^.]+?) was involved in a murder-suicide\.$"=${1} estuvo involucrada en un asesinato-suicidio.
+r:"^([^.]+?) was poisoned to death\.$"=${1} murió envenenada.
+r:"^([^.]+?) was tied to a heavy weight and dropped into the school pool\.$"=${1} fue atada a un peso y arrojada a la piscina de la escuela.
+r:"^([^.]+?) was pushed off of the school rooftop\.$"=${1} fue empujada desde la azotea de la escuela.
+r:"^([^.]+?) confessed to Senpai, but was rejected by him\.$"=${1} se le confesó a Senpai, pero él la rechazó.
+r:"^([^.]+?) killed herself\.$"=${1} se quitó la vida.
+r:"^([^.]+?) died in some kind of mysterious explosion of an unknown nature\.$"=${1} murió en una misteriosa explosión de origen desconocido.
+r:"^([^.]+?) was frozen to death\.$"=${1} murió congelada.
+r:"^([^.]+?) was smothered to death\.$"=${1} murió asfixiada.
+
+// Juicio de Ryoba: estadísticas de las 11 semanas.
+r:"^After Sumire's disappearance, the police were called to Akademi a total of (-?\d+) times\.$"=Después de la desaparición de Sumire, llamaron a la policía a Akademi un total de ${1} veces.
+r:"^The police discovered a total of (-?\d+) corpses at Akademi\.$"=La policía descubrió un total de ${1} cadáveres en Akademi.
+r:"^Ryoba made (-?\d+) friends at Akademi\.$"=Ryoba hizo ${1} amistades en Akademi.
+r:"^Ryoba's reputation at school is (-?\d+)\.$"=La reputación de Ryoba en la escuela es ${1}.
+r:"^Ryoba's classmates witnessed her doing something suspicious (-?\d+) times\.$"=Los compañeros de Ryoba la vieron haciendo algo sospechoso ${1} veces.
+r:"^Ryoba's classmates witnessed her carrying a dangerous weapon around school (-?\d+) times\.$"=Los compañeros de Ryoba la vieron llevando un arma peligrosa por la escuela ${1} veces.
+r:"^Ryoba's classmates witnessed her walking around in blood-stained clothing (-?\d+) times\.$"=Los compañeros de Ryoba la vieron caminando con la ropa manchada de sangre ${1} veces.
+r:"^(-?\d+) students testified that they witnessed Ryoba commit murder\.$"=${1} estudiantes declararon haber visto a Ryoba cometer un asesinato.
+r:"^1 student testified that they witnessed Ryoba commit murder, but had no evidence\.$"=1 estudiante declaró haber visto a Ryoba cometer un asesinato, pero no tenía pruebas.
+r:"^(-?\d+) students testified that they witnessed Ryoba commit murder, but had no evidence\.$"=${1} estudiantes declararon haber visto a Ryoba cometer un asesinato, pero no tenían pruebas.
+
+// Sótano: descripción de cada opción de tortura (HomePrisonerScript). El porcentaje sube con la nota de Psicología.
+r:"^If you torture your prisoner for 1 hour, you will reduce their sanity by (\d+)%, and you will arrive at school one hour later than usual\.$"=Si torturas a tu prisionero durante 1 hora, reducirás su cordura en un ${1}% y llegarás a la escuela una hora más tarde de lo normal.
+r:"^If you torture your prisoner for (\d+) hours, you will reduce their sanity by (\d+)%, and you will go to sleep when you are done torturing your prisoner\.$"=Si torturas a tu prisionero durante ${1} horas, reducirás su cordura en un ${2}% y te irás a dormir cuando termines de torturarlo.
+r:"^If you torture your prisoner for (\d+) hours, you will reduce their sanity by (\d+)%, and will skip school for today\. You will stop torturing your prisoner once night time arrives\.$"=Si torturas a tu prisionero durante ${1} horas, reducirás su cordura en un ${2}% y hoy faltarás a la escuela. Dejarás de torturarlo cuando llegue la noche.
+r:"^If you torture your prisoner for (\d+) hours, you will reduce their sanity by (\d+)%, and will skip school for today\. You will go to sleep when you are done torturing your prisoner\.$"=Si torturas a tu prisionero durante ${1} horas, reducirás su cordura en un ${2}% y hoy faltarás a la escuela. Te irás a dormir cuando termines de torturarlo.
+
+// Juicio de Ryoba: descripción del rango final que faltaba.
+Public opinion is split 50/50 on whether or not you are a killer. Many people will prefer to avoid you.=La opinión pública está dividida: la mitad cree que eres una asesina y la otra mitad no. Mucha gente preferirá evitarte.
+
+// Estadísticas del modo 1980 (EightiesStatsScript): "Rival #N: <eliminación>" y un detalle por línea.
+// El mod traduce línea por línea los bloques que no están completos en el diccionario.
+r:"^Rival #(\d+): Not eliminated yet$"=Rival #${1}: Aún no eliminada
+r:"^Rival #(\d+): Attacked with weapon$"=Rival #${1}: Atacada con un arma
+r:"^Rival #(\d+): Befriended$"=Rival #${1}: Se hizo su amiga
+r:"^Rival #(\d+): Betrayed$"=Rival #${1}: Traicionada
+r:"^Rival #(\d+): Bullied out of school$"=Rival #${1}: Acosada hasta dejar la escuela
+r:"^Rival #(\d+): Burned alive$"=Rival #${1}: Quemada viva
+r:"^Rival #(\d+): Crushed to death$"=Rival #${1}: Murió aplastada
+r:"^Rival #(\d+): Drowned$"=Rival #${1}: Ahogada
+r:"^Rival #(\d+): Electrocuted$"=Rival #${1}: Electrocutada
+r:"^Rival #(\d+): Expelled from school$"=Rival #${1}: Expulsada de la escuela
+r:"^Rival #(\d+): Fan Event$"=Rival #${1}: Evento del ventilador
+r:"^Rival #(\d+): Arrested by police$"=Rival #${1}: Arrestada por la policía
+r:"^Rival #(\d+): Kidnapped$"=Rival #${1}: Secuestrada
+r:"^Rival #(\d+): Matchmade$"=Rival #${1}: Emparejada
+r:"^Rival #(\d+): Murder-Suicide$"=Rival #${1}: Asesinato-suicidio
+r:"^Rival #(\d+): Poisoned$"=Rival #${1}: Envenenada
+r:"^Rival #(\d+): Pool Event$"=Rival #${1}: Evento de la piscina
+r:"^Rival #(\d+): Pushed from rooftop$"=Rival #${1}: Empujada desde la azotea
+r:"^Rival #(\d+): Rejected by Senpai$"=Rival #${1}: Rechazada por Senpai
+r:"^Rival #(\d+): Suicide$"=Rival #${1}: Suicidio
+r:"^Rival #(\d+): Died in explosion$"=Rival #${1}: Murió en una explosión
+r:"^Rival #(\d+): Frozen to death$"=Rival #${1}: Murió congelada
+r:"^Rival #(\d+): Smothered to death$"=Rival #${1}: Murió asfixiada
+Not eliminated yet=Aún no eliminada
+Attacked with weapon=Atacada con un arma
+Befriended=Se hizo su amiga
+Betrayed=Traicionada
+Bullied out of school=Acosada hasta dejar la escuela
+Burned alive=Quemada viva
+Crushed to death=Murió aplastada
+Drowned=Ahogada
+Electrocuted=Electrocutada
+Expelled from school=Expulsada de la escuela
+Fan Event=Evento del ventilador
+Arrested by police=Arrestada por la policía
+Kidnapped=Secuestrada
+Matchmade=Emparejada
+Murder-Suicide=Asesinato-suicidio
+Poisoned=Envenenada
+Pool Event=Evento de la piscina
+Pushed from rooftop=Empujada desde la azotea
+Rejected by Senpai=Rechazada por Senpai
+Suicide=Suicidio
+Died in explosion=Murió en una explosión
+Frozen to death=Murió congelada
+Smothered to death=Murió asfixiada
+r:"^Friends with ([^.]+?)\.$"=Amiga de ${1}.
+r:"^([^.]+?)'s involvement not suspected\.$"=No se sospecha que ${1} esté involucrada.
+
+// Minijuego de peleas (BeatEmUpEnemyScript).
+r:"^Rival Gang Member #(\d+)$"=Miembro de pandilla rival #${1}

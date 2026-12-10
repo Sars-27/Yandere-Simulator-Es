@@ -432,13 +432,23 @@ namespace YandereIdioma
 						}
 					}
 				}
-				Patrones.InsertRange(0, list2);
+				// Dentro de un archivo se prueba primero el patrón con más texto fijo: así
+				// "(.+?) will never have Senpai." no se come "X is arrested... She will never have Senpai."
+				// OrderByDescending es estable: con igual especificidad se respeta el orden del archivo.
+				Patrones.InsertRange(0, list2.OrderByDescending((KeyValuePair<Regex, string> p) => TextoFijo(p.Key.ToString())));
 			}
 			foreach (string value in Exactas.Values)
 			{
 				Traducciones.Add(value);
 			}
 			Plugin.Log.LogInfo($"Diccionario cargado: {Exactas.Count} frases y {Patrones.Count} patrones.");
+		}
+
+		private static readonly Regex PartesVariables = new Regex(@"\((?:\?:)?[^()]*\)|[\\^$]", RegexOptions.Compiled);
+
+		private static int TextoFijo(string patron)
+		{
+			return PartesVariables.Replace(patron, "").Length;
 		}
 
 		private static int Prioridad(string f)
@@ -722,6 +732,73 @@ namespace YandereIdioma
 			return _normalizadas.TryGetValue(Normalizar(text), out value);
 		}
 
+		private static string Buscar(string text)
+		{
+			if (!Exactas.TryGetValue(text, out var value) && text.IndexOf('\r') >= 0)
+			{
+				Exactas.TryGetValue(text.Replace("\r", ""), out value);
+			}
+			if (value == null)
+			{
+				BuscarNormalizada(text, out value);
+			}
+			if (value == null)
+			{
+				foreach (KeyValuePair<Regex, string> patrone in Patrones)
+				{
+					Match match = patrone.Key.Match(text);
+					if (match.Success && match.Index == 0 && match.Length == text.Length)
+					{
+						value = Expandir(match, patrone.Value);
+						Traducciones.Add(value);
+						break;
+					}
+				}
+			}
+			return value;
+		}
+
+		/// Algunas pantallas juntan muchas frases en un solo texto (p. ej. las estadísticas del modo 1980:
+		/// "Rival #1: …\n<detalle>\n\nRival #2: …"). Si el bloque entero no está en el diccionario,
+		/// se traduce cada línea por separado, conservando sus espacios. Devuelve null si ninguna línea cambió.
+		private static readonly Dictionary<string, string> CachePorLineas = new Dictionary<string, string>(StringComparer.Ordinal);
+
+		private static string TraducirPorLineas(string text)
+		{
+			if (CachePorLineas.TryGetValue(text, out var guardado))
+			{
+				return guardado;
+			}
+			string[] lineas = text.Split('\n');
+			bool alguna = false;
+			for (int k = 0; k < lineas.Length; k++)
+			{
+				string l = lineas[k];
+				int a = 0;
+				int b = l.Length;
+				while (a < b && char.IsWhiteSpace(l[a])) a++;
+				while (b > a && char.IsWhiteSpace(l[b - 1])) b--;
+				if (a == b) continue;
+				string t = Buscar(l.Substring(a, b - a));
+				if (t != null)
+				{
+					lineas[k] = l.Substring(0, a) + t + l.Substring(b);
+					alguna = true;
+				}
+			}
+			string unido = alguna ? string.Join("\n", lineas) : null;
+			if (unido != null)
+			{
+				Traducciones.Add(unido);
+			}
+			if (CachePorLineas.Count > 2000)
+			{
+				CachePorLineas.Clear();
+			}
+			CachePorLineas[text] = unido;
+			return unido;
+		}
+
 		public static bool Traducir(string original, out string traducido)
 		{
 			traducido = null;
@@ -747,26 +824,10 @@ namespace YandereIdioma
 			{
 				return false;
 			}
-			if (!Exactas.TryGetValue(text, out var value) && text.IndexOf('\r') >= 0)
+			string value = Buscar(text);
+			if (value == null && text.IndexOf('\n') >= 0)
 			{
-				Exactas.TryGetValue(text.Replace("\r", ""), out value);
-			}
-			if (value == null)
-			{
-				BuscarNormalizada(text, out value);
-			}
-			if (value == null)
-			{
-				foreach (KeyValuePair<Regex, string> patrone in Patrones)
-				{
-					Match match = patrone.Key.Match(text);
-					if (match.Success && match.Index == 0 && match.Length == text.Length)
-					{
-						value = Expandir(match, patrone.Value);
-						Traducciones.Add(value);
-						break;
-					}
-				}
+				value = TraducirPorLineas(text);
 			}
 			if (value == null)
 			{
